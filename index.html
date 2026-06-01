@@ -7,18 +7,74 @@
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
+    <section id="authScreen" class="auth-screen">
+      <article class="auth-card">
+        <div>
+          <p class="eyebrow">Time Manager</p>
+          <h1 id="authTitle">系统激活</h1>
+        </div>
+
+        <form id="licenseForm" class="auth-form">
+          <label>
+            授权对象
+            <input id="licenseOwner" type="text" placeholder="请输入公司、团队或姓名" required />
+          </label>
+          <label>
+            License
+            <input id="licenseKey" type="text" placeholder="请输入 license" required />
+          </label>
+          <button type="submit">激活系统</button>
+          <p class="auth-hint">首次使用需要先输入 license，激活后即可注册账号。</p>
+        </form>
+
+        <form id="registerForm" class="auth-form hidden">
+          <label>
+            用户名
+            <input id="registerUsername" type="text" placeholder="设置登录用户名" required />
+          </label>
+          <label>
+            密码
+            <input id="registerPassword" type="password" placeholder="设置登录密码" required />
+          </label>
+          <label>
+            确认密码
+            <input id="registerPasswordConfirm" type="password" placeholder="再次输入密码" required />
+          </label>
+          <button type="submit">注册并进入</button>
+        </form>
+
+        <form id="loginForm" class="auth-form hidden">
+          <label>
+            用户名
+            <input id="loginUsername" type="text" placeholder="请输入用户名" required />
+          </label>
+          <label>
+            密码
+            <input id="loginPassword" type="password" placeholder="请输入密码" required />
+          </label>
+          <button type="submit">登录</button>
+          <button id="showRegister" class="ghost-button" type="button">注册新用户</button>
+        </form>
+
+        <p id="authMessage" class="auth-message"></p>
+      </article>
+    </section>
+
     <main class="app-shell">
       <aside class="sidebar">
         <div>
           <p class="eyebrow">Time Manager</p>
           <h1>时间管理系统</h1>
         </div>
+
         <nav class="nav-tabs" aria-label="主导航">
           <button class="nav-tab active" data-view="dashboard">总览</button>
           <button class="nav-tab" data-view="tasks">任务</button>
           <button class="nav-tab" data-view="schedule">日程</button>
           <button class="nav-tab" data-view="focus">专注</button>
+          <button class="nav-tab" data-view="data">数据</button>
         </nav>
+
         <section class="mini-panel">
           <span>今日完成率</span>
           <strong id="sidebarRate">0%</strong>
@@ -34,13 +90,18 @@
             <p id="todayLabel" class="eyebrow"></p>
             <h2 id="viewTitle">总览</h2>
           </div>
-          <button id="resetDemo" class="ghost-button" type="button">恢复示例数据</button>
+          <div class="topbar-actions">
+            <span id="currentUser" class="current-user"></span>
+            <button id="themeToggle" class="ghost-button" type="button">深色模式</button>
+            <button id="resetDemo" class="ghost-button" type="button">恢复示例</button>
+            <button id="logoutButton" class="ghost-button" type="button">退出登录</button>
+          </div>
         </header>
 
         <section id="dashboard" class="view active">
           <div class="stats-grid">
             <article class="stat-card">
-              <span>今日任务</span>
+              <span>任务总数</span>
               <strong id="totalTasks">0</strong>
             </article>
             <article class="stat-card">
@@ -74,28 +135,43 @@
               <div id="timelinePreview" class="timeline"></div>
             </article>
           </div>
+
+          <article class="panel chart-panel">
+            <div class="panel-heading">
+              <h3>任务分布</h3>
+            </div>
+            <div id="priorityChart" class="bar-chart"></div>
+          </article>
         </section>
 
         <section id="tasks" class="view">
           <article class="panel">
             <div class="panel-heading">
               <h3>任务清单</h3>
-              <select id="taskFilter" aria-label="任务筛选">
-                <option value="all">全部</option>
-                <option value="todo">未完成</option>
-                <option value="done">已完成</option>
-              </select>
+              <div class="toolbar">
+                <input id="taskSearch" type="search" placeholder="搜索任务" />
+                <select id="taskFilter" aria-label="任务筛选">
+                  <option value="all">全部</option>
+                  <option value="todo">未完成</option>
+                  <option value="done">已完成</option>
+                  <option value="overdue">已逾期</option>
+                </select>
+              </div>
             </div>
-            <form id="taskForm" class="form-grid">
+
+            <form id="taskForm" class="form-grid task-form">
               <input id="taskTitle" type="text" placeholder="任务名称" required />
               <select id="taskPriority" aria-label="优先级">
                 <option value="high">高优先级</option>
                 <option value="medium">中优先级</option>
                 <option value="low">低优先级</option>
               </select>
+              <input id="taskDate" type="date" aria-label="截止日期" />
               <input id="taskMinutes" type="number" min="5" step="5" value="30" aria-label="预计分钟" />
-              <button type="submit">添加任务</button>
+              <button id="taskSubmit" type="submit">添加任务</button>
+              <button id="taskCancel" class="ghost-button hidden" type="button">取消编辑</button>
             </form>
+
             <ul id="taskList" class="task-list"></ul>
           </article>
         </section>
@@ -105,12 +181,15 @@
             <div class="panel-heading">
               <h3>日程时间块</h3>
             </div>
-            <form id="blockForm" class="form-grid">
+
+            <form id="blockForm" class="form-grid block-form">
               <input id="blockTitle" type="text" placeholder="时间块名称" required />
               <input id="blockStart" type="time" value="09:00" required />
               <input id="blockEnd" type="time" value="10:00" required />
-              <button type="submit">添加时间块</button>
+              <button id="blockSubmit" type="submit">添加时间块</button>
+              <button id="blockCancel" class="ghost-button hidden" type="button">取消编辑</button>
             </form>
+
             <div id="scheduleTimeline" class="timeline large"></div>
           </article>
         </section>
@@ -134,9 +213,28 @@
             </label>
           </article>
         </section>
+
+        <section id="data" class="view">
+          <article class="panel">
+            <div class="panel-heading">
+              <h3>数据管理</h3>
+            </div>
+            <div class="data-actions">
+              <button id="exportJson" type="button">导出 JSON</button>
+              <button id="exportCsv" class="secondary-button" type="button">导出 CSV</button>
+              <label class="file-button">
+                导入 JSON
+                <input id="importJson" type="file" accept="application/json,.json" />
+              </label>
+              <a class="link-button" href="./license-generator.html" target="_blank" rel="noreferrer">打开 License 生成器</a>
+            </div>
+            <textarea id="dataPreview" readonly aria-label="数据预览"></textarea>
+          </article>
+        </section>
       </section>
     </main>
 
+    <script src="./md5.js"></script>
     <script src="./script.js"></script>
   </body>
 </html>

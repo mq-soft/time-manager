@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>License 生成器</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="generator-shell">
+      <article class="panel generator-card">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">License Tool</p>
+            <h1>License 生成器</h1>
+          </div>
+          <a class="text-button" href="./index.html">返回系统</a>
+        </div>
+
+        <form id="generatorForm" class="auth-form">
+          <label>
+            授权对象
+            <input id="ownerInput" type="text" placeholder="输入公司、团队或姓名" required />
+          </label>
+          <button type="submit">生成 License</button>
+        </form>
+
+        <section class="license-result">
+          <span>生成结果</span>
+          <input id="licenseOutput" class="license-output" type="text" value="等待生成" readonly />
+          <button id="copyLicense" class="secondary-button" type="button">复制 License</button>
+        </section>
+
+        <p class="auth-hint">
+          规则：MD5("TIME_MANAGER_2026:授权对象小写")，结果按 4 位分组展示。主系统激活时授权对象必须和这里输入的一致。
+        </p>
+      </article>
+    </main>
+
+    <script src="./md5.js"></script>
+    <script src="./license-generator.js"></script>
+  </body>
+</html>

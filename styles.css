@@ -1,6 +1,7 @@
 :root {
   --bg: #f4f6f8;
   --surface: #ffffff;
+  --surface-soft: #fbfcfd;
   --ink: #17202a;
   --muted: #68717c;
   --line: #dde3ea;
@@ -8,7 +9,19 @@
   --blue: #2563eb;
   --red: #d94841;
   --amber: #c98614;
+  --sidebar: #14213d;
   --shadow: 0 18px 45px rgba(25, 35, 45, 0.1);
+}
+
+body[data-theme="dark"] {
+  --bg: #10151f;
+  --surface: #182231;
+  --surface-soft: #121b27;
+  --ink: #edf2f7;
+  --muted: #a7b0bd;
+  --line: #2b3848;
+  --sidebar: #0b1220;
+  --shadow: 0 18px 45px rgba(0, 0, 0, 0.24);
 }
 
 * {
@@ -25,13 +38,85 @@ body {
 
 button,
 input,
-select {
+select,
+textarea {
   font: inherit;
 }
 
 button {
   border: 0;
   cursor: pointer;
+}
+
+body.auth-locked .app-shell {
+  display: none;
+}
+
+.auth-screen {
+  display: grid;
+  min-height: 100vh;
+  padding: 24px;
+  place-items: center;
+  background:
+    linear-gradient(rgba(20, 33, 61, 0.72), rgba(20, 33, 61, 0.72)),
+    radial-gradient(circle at top left, #1d8f6f, transparent 34%),
+    var(--bg);
+}
+
+.auth-card {
+  width: min(460px, 100%);
+  padding: 28px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.auth-card h1 {
+  color: var(--ink);
+}
+
+.auth-form {
+  display: grid;
+  gap: 14px;
+  margin-top: 22px;
+}
+
+.auth-form label {
+  display: grid;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.auth-form button {
+  min-height: 44px;
+  padding: 10px 16px;
+  color: #fff;
+  background: var(--green);
+}
+
+.auth-form .ghost-button {
+  color: var(--ink);
+  background: #edf1f5;
+}
+
+.auth-hint,
+.auth-message {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.auth-message {
+  min-height: 20px;
+  margin-top: 14px;
+  color: var(--red);
+}
+
+.auth-message[data-type="success"] {
+  color: var(--green);
 }
 
 .app-shell {
@@ -46,7 +131,7 @@ button {
   gap: 28px;
   padding: 28px 22px;
   color: #fff;
-  background: #14213d;
+  background: var(--sidebar);
 }
 
 .eyebrow {
@@ -84,8 +169,12 @@ h3 {
 .ghost-button,
 .secondary-button,
 .text-button,
+.small-button,
 form button,
-.timer-actions button {
+.timer-actions button,
+.file-button,
+.data-actions button,
+.link-button {
   border-radius: 8px;
 }
 
@@ -146,11 +235,23 @@ form button,
   padding: 28px;
 }
 
-.topbar {
+.topbar,
+.topbar-actions,
+.toolbar,
+.data-actions {
   display: flex;
   align-items: center;
+  gap: 12px;
+}
+
+.current-user {
+  color: var(--muted);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.topbar {
   justify-content: space-between;
-  gap: 16px;
   margin-bottom: 24px;
 }
 
@@ -160,10 +261,17 @@ form button,
 
 .ghost-button,
 .secondary-button,
-.text-button {
+.text-button,
+.small-button {
   padding: 10px 13px;
   color: var(--ink);
   background: #edf1f5;
+}
+
+body[data-theme="dark"] .ghost-button,
+body[data-theme="dark"] .secondary-button,
+body[data-theme="dark"] .small-button {
+  background: #243245;
 }
 
 .secondary-button {
@@ -174,6 +282,12 @@ form button,
   padding: 6px 8px;
   color: var(--blue);
   background: transparent;
+}
+
+.small-button {
+  min-height: 34px;
+  padding: 7px 10px;
+  font-size: 13px;
 }
 
 .view {
@@ -219,6 +333,10 @@ form button,
   padding: 18px;
 }
 
+.chart-panel {
+  margin-top: 18px;
+}
+
 .panel-heading {
   display: flex;
   align-items: center;
@@ -229,28 +347,68 @@ form button,
 
 .form-grid {
   display: grid;
-  grid-template-columns: 1fr 150px 120px auto;
   gap: 10px;
   margin-bottom: 16px;
 }
 
+.task-form {
+  grid-template-columns: minmax(180px, 1fr) 140px 150px 120px auto auto;
+}
+
+.block-form {
+  grid-template-columns: minmax(220px, 1fr) 150px 150px auto auto;
+}
+
 input,
-select {
+select,
+textarea {
   width: 100%;
   min-height: 42px;
   padding: 9px 11px;
   border: 1px solid var(--line);
   border-radius: 8px;
   color: var(--ink);
-  background: #fff;
+  background: var(--surface);
+}
+
+textarea {
+  min-height: 340px;
+  margin-top: 16px;
+  resize: vertical;
+  font-family: Consolas, "Courier New", monospace;
+  line-height: 1.5;
 }
 
 form button,
-.timer-actions button {
+.timer-actions button,
+.data-actions button,
+.file-button,
+.link-button {
   min-height: 42px;
   padding: 10px 16px;
   color: #fff;
   background: var(--green);
+}
+
+.link-button {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.file-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.file-button input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
 }
 
 .task-list {
@@ -263,14 +421,14 @@ form button,
 
 .task-item {
   display: grid;
-  grid-template-columns: auto 1fr auto auto;
+  grid-template-columns: auto minmax(0, 1fr) auto auto auto;
   align-items: center;
   gap: 10px;
   min-height: 54px;
   padding: 11px;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: #fbfcfd;
+  background: var(--surface-soft);
 }
 
 .task-item.done .task-title {
@@ -278,7 +436,12 @@ form button,
   text-decoration: line-through;
 }
 
+.task-item.overdue {
+  border-color: rgba(217, 72, 65, 0.55);
+}
+
 .task-title {
+  overflow-wrap: anywhere;
   font-weight: 700;
 }
 
@@ -296,17 +459,20 @@ form button,
   font-weight: 700;
 }
 
-.priority.high {
+.priority.high,
+.bar-fill.high {
   color: #fff;
   background: var(--red);
 }
 
-.priority.medium {
+.priority.medium,
+.bar-fill.medium {
   color: #fff;
   background: var(--amber);
 }
 
-.priority.low {
+.priority.low,
+.bar-fill.low {
   color: #fff;
   background: var(--blue);
 }
@@ -317,6 +483,10 @@ form button,
   color: var(--red);
   border-radius: 8px;
   background: #f8e9e8;
+}
+
+body[data-theme="dark"] .icon-button {
+  background: #3a2428;
 }
 
 .timeline {
@@ -330,7 +500,7 @@ form button,
 
 .time-block {
   display: grid;
-  grid-template-columns: 104px 1fr auto;
+  grid-template-columns: 104px minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 12px;
   padding: 13px;
@@ -339,13 +509,47 @@ form button,
   background: #f6faf8;
 }
 
+body[data-theme="dark"] .time-block {
+  background: #14251f;
+}
+
 .time-block strong {
   display: block;
+  overflow-wrap: anywhere;
 }
 
 .time-block span {
   color: var(--muted);
   font-size: 13px;
+}
+
+.bar-chart {
+  display: grid;
+  gap: 12px;
+}
+
+.bar-row {
+  display: grid;
+  grid-template-columns: 92px 1fr 32px;
+  align-items: center;
+  gap: 12px;
+}
+
+.bar-row span {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.bar-track {
+  height: 12px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--line);
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: inherit;
 }
 
 .focus-panel {
@@ -363,7 +567,11 @@ form button,
   font-size: clamp(54px, 11vw, 120px);
   font-weight: 800;
   line-height: 1;
-  color: #14213d;
+  color: var(--sidebar);
+}
+
+body[data-theme="dark"] .timer {
+  color: #edf2f7;
 }
 
 .timer-actions {
@@ -390,6 +598,60 @@ form button,
   border-radius: 8px;
 }
 
+.hidden {
+  display: none;
+}
+
+.generator-shell {
+  display: grid;
+  min-height: 100vh;
+  padding: 24px;
+  place-items: center;
+}
+
+.generator-card {
+  width: min(620px, 100%);
+}
+
+.license-result {
+  display: grid;
+  gap: 10px;
+  margin: 18px 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-soft);
+}
+
+.license-result span {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.license-output {
+  min-height: 38px;
+  padding: 8px 0;
+  border: 0;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  background: transparent;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.license-output:focus {
+  outline: 2px solid rgba(37, 99, 235, 0.28);
+  outline-offset: 4px;
+}
+
+@media (max-width: 1100px) {
+  .task-form,
+  .block-form {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
 @media (max-width: 900px) {
   .app-shell,
   .split-layout,
@@ -402,7 +664,7 @@ form button,
   }
 
   .nav-tabs {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, 1fr);
   }
 
   .nav-tab {
@@ -417,14 +679,19 @@ form button,
   }
 
   .topbar,
-  .panel-heading {
-    align-items: flex-start;
+  .topbar-actions,
+  .panel-heading,
+  .toolbar,
+  .data-actions {
+    align-items: stretch;
     flex-direction: column;
   }
 
-  .form-grid,
+  .task-form,
+  .block-form,
   .task-item,
-  .time-block {
+  .time-block,
+  .bar-row {
     grid-template-columns: 1fr;
   }
 
