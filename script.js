@@ -6,9 +6,39 @@ const licenseSecret = "TIME_MANAGER_2026";
 
 const sampleState = {
   tasks: [
-    { id: makeId(), title: "整理本周工作目标", priority: "high", minutes: 45, dueDate: todayIso(), done: false },
-    { id: makeId(), title: "回复重要邮件", priority: "medium", minutes: 30, dueDate: todayIso(), done: true },
-    { id: makeId(), title: "阅读行业资料", priority: "low", minutes: 25, dueDate: addDaysIso(1), done: false }
+    {
+      id: makeId(),
+      title: "整理本周工作目标",
+      description: "梳理本周关键事项，拆分成可执行任务。",
+      owner: "张三",
+      parentId: "",
+      priority: "high",
+      minutes: 45,
+      dueDate: todayIso(),
+      done: false
+    },
+    {
+      id: makeId(),
+      title: "回复重要邮件",
+      description: "优先处理客户和团队协作相关邮件。",
+      owner: "李四",
+      parentId: "",
+      priority: "medium",
+      minutes: 30,
+      dueDate: todayIso(),
+      done: true
+    },
+    {
+      id: makeId(),
+      title: "阅读行业资料",
+      description: "记录 3 条可复用的观点或案例。",
+      owner: "王五",
+      parentId: "",
+      priority: "low",
+      minutes: 25,
+      dueDate: addDaysIso(1),
+      done: false
+    }
   ],
   blocks: [
     { id: makeId(), title: "深度工作", start: "09:00", end: "10:30" },
@@ -59,9 +89,12 @@ const elements = {
   priorityChart: document.getElementById("priorityChart"),
   taskForm: document.getElementById("taskForm"),
   taskTitle: document.getElementById("taskTitle"),
+  taskOwner: document.getElementById("taskOwner"),
+  taskParent: document.getElementById("taskParent"),
   taskPriority: document.getElementById("taskPriority"),
   taskDate: document.getElementById("taskDate"),
   taskMinutes: document.getElementById("taskMinutes"),
+  taskDescription: document.getElementById("taskDescription"),
   taskSubmit: document.getElementById("taskSubmit"),
   taskCancel: document.getElementById("taskCancel"),
   taskSearch: document.getElementById("taskSearch"),
@@ -199,17 +232,28 @@ function loadState() {
 }
 
 function normalizeState(value) {
+  const normalizedTasks = Array.isArray(value.tasks)
+    ? value.tasks.map((task) => ({
+        id: task.id || makeId(),
+        title: task.title || "未命名任务",
+        description: task.description || "",
+        owner: task.owner || "",
+        parentId: task.parentId || "",
+        priority: task.priority || "medium",
+        minutes: Number(task.minutes) || 30,
+        dueDate: task.dueDate || todayIso(),
+        done: Boolean(task.done)
+      }))
+    : [];
+  const taskIds = new Set(normalizedTasks.map((task) => task.id));
+  normalizedTasks.forEach((task) => {
+    if (task.parentId === task.id || !taskIds.has(task.parentId)) {
+      task.parentId = "";
+    }
+  });
+
   return {
-    tasks: Array.isArray(value.tasks)
-      ? value.tasks.map((task) => ({
-          id: task.id || makeId(),
-          title: task.title || "未命名任务",
-          priority: task.priority || "medium",
-          minutes: Number(task.minutes) || 30,
-          dueDate: task.dueDate || todayIso(),
-          done: Boolean(task.done)
-        }))
-      : [],
+    tasks: normalizedTasks,
     blocks: Array.isArray(value.blocks)
       ? value.blocks.map((block) => ({
           id: block.id || makeId(),
@@ -272,6 +316,62 @@ function isOverdue(task) {
   return !task.done && task.dueDate && task.dueDate < todayIso();
 }
 
+function getTaskById(id) {
+  return state.tasks.find((task) => task.id === id);
+}
+
+function getDescendantIds(taskId) {
+  const descendants = new Set();
+  const collect = (parentId) => {
+    state.tasks
+      .filter((task) => task.parentId === parentId)
+      .forEach((task) => {
+        descendants.add(task.id);
+        collect(task.id);
+      });
+  };
+  collect(taskId);
+  return descendants;
+}
+
+function sortTasksForDisplay(tasks) {
+  const filteredIds = new Set(tasks.map((task) => task.id));
+  const byParent = new Map();
+  tasks.forEach((task) => {
+    const parentKey = filteredIds.has(task.parentId) ? task.parentId : "";
+    byParent.set(parentKey, [...(byParent.get(parentKey) || []), task]);
+  });
+
+  const sortGroup = (items) =>
+    items.sort((a, b) => Number(a.done) - Number(b.done) || priorityRank(a.priority) - priorityRank(b.priority) || a.title.localeCompare(b.title, "zh-CN"));
+
+  const output = [];
+  const walk = (parentId, level) => {
+    sortGroup(byParent.get(parentId) || []).forEach((task) => {
+      output.push({ task, level });
+      walk(task.id, level + 1);
+    });
+  };
+  walk("", 0);
+  return output;
+}
+
+function renderTaskParentOptions(selectedParentId = "", currentTaskId = "") {
+  const excluded = currentTaskId ? getDescendantIds(currentTaskId) : new Set();
+  if (currentTaskId) {
+    excluded.add(currentTaskId);
+  }
+
+  const options = state.tasks
+    .filter((task) => !excluded.has(task.id))
+    .sort((a, b) => a.title.localeCompare(b.title, "zh-CN"))
+    .map((task) => `<option value="${task.id}" ${task.id === selectedParentId ? "selected" : ""}>${escapeHtml(task.title)}</option>`)
+    .join("");
+
+  elements.taskParent.innerHTML = `<option value="">无上级任务</option>${options}`;
+  elements.taskParent.value = selectedParentId && !excluded.has(selectedParentId) ? selectedParentId : "";
+}
+
 function renderStats() {
   const total = state.tasks.length;
   const done = state.tasks.filter((task) => task.done).length;
@@ -296,17 +396,18 @@ function renderTasks() {
         (filter === "done" && task.done) ||
         (filter === "todo" && !task.done) ||
         (filter === "overdue" && isOverdue(task));
-      return matchesFilter && task.title.toLowerCase().includes(search);
-    })
-    .sort((a, b) => Number(a.done) - Number(b.done) || priorityRank(a.priority) - priorityRank(b.priority));
+      const parentTitle = getTaskById(task.parentId)?.title || "";
+      const searchable = `${task.title} ${task.description || ""} ${task.owner || ""} ${parentTitle}`.toLowerCase();
+      return matchesFilter && searchable.includes(search);
+    });
 
-  elements.taskList.innerHTML = tasks.length ? tasks.map(taskTemplate).join("") : emptyTemplate("暂无匹配任务");
+  elements.taskList.innerHTML = tasks.length ? sortTasksForDisplay(tasks).map(({ task, level }) => taskTemplate(task, level)).join("") : emptyTemplate("暂无匹配任务");
 
   const priorityTasks = state.tasks
     .filter((task) => !task.done)
     .sort((a, b) => priorityRank(a.priority) - priorityRank(b.priority))
     .slice(0, 5);
-  elements.priorityList.innerHTML = priorityTasks.length ? priorityTasks.map(taskTemplate).join("") : emptyTemplate("当前没有未完成任务");
+  elements.priorityList.innerHTML = priorityTasks.length ? priorityTasks.map((task) => taskTemplate(task, 0)).join("") : emptyTemplate("当前没有未完成任务");
 
   elements.focusTask.innerHTML = state.tasks
     .filter((task) => !task.done)
@@ -316,18 +417,26 @@ function renderTasks() {
   if (!elements.focusTask.innerHTML) {
     elements.focusTask.innerHTML = `<option value="">暂无可专注任务</option>`;
   }
+
+  renderTaskParentOptions(editingTaskId ? elements.taskParent.value : "", editingTaskId || "");
 }
 
-function taskTemplate(task) {
+function taskTemplate(task, level = 0) {
   const overdueClass = isOverdue(task) ? " overdue" : "";
   const dateText = task.dueDate ? `截止 ${task.dueDate}` : "无截止日期";
+  const ownerText = task.owner ? `责任人：${escapeHtml(task.owner)}` : "责任人：未指定";
+  const parentTask = getTaskById(task.parentId);
+  const parentText = parentTask ? ` · 上级：${escapeHtml(parentTask.title)}` : "";
+  const description = task.description ? `<p class="task-description">${escapeHtml(task.description)}</p>` : "";
+  const levelStyle = `style="--task-level: ${Math.min(level, 6)}"`;
 
   return `
-    <li class="task-item ${task.done ? "done" : ""}${overdueClass}" data-task-id="${task.id}">
+    <li class="task-item ${task.done ? "done" : ""}${overdueClass}" data-task-id="${task.id}" ${levelStyle}>
       <input type="checkbox" ${task.done ? "checked" : ""} aria-label="切换完成状态" />
       <div>
         <div class="task-title">${escapeHtml(task.title)}</div>
-        <div class="task-meta">预计 ${task.minutes} 分钟 · ${dateText}</div>
+        ${description}
+        <div class="task-meta">${ownerText}${parentText} · 预计 ${task.minutes} 分钟 · ${dateText}</div>
       </div>
       <span class="priority ${task.priority}">${priorityLabel(task.priority)}</span>
       <button class="small-button" data-action="edit-task" type="button">编辑</button>
@@ -411,6 +520,9 @@ function resetTaskForm() {
   elements.taskForm.reset();
   elements.taskDate.value = todayIso();
   elements.taskMinutes.value = 30;
+  elements.taskDescription.value = "";
+  elements.taskOwner.value = "";
+  renderTaskParentOptions("", "");
   elements.taskSubmit.textContent = "添加任务";
   elements.taskCancel.classList.add("hidden");
 }
@@ -452,9 +564,12 @@ function downloadText(filename, text, type) {
 }
 
 function tasksToCsv() {
-  const header = ["任务名称", "优先级", "预计分钟", "截止日期", "是否完成"];
+  const header = ["任务名称", "上级任务", "任务描述", "责任人", "优先级", "预计分钟", "截止日期", "是否完成"];
   const rows = state.tasks.map((task) => [
     task.title,
+    getTaskById(task.parentId)?.title || "",
+    task.description || "",
+    task.owner || "",
     priorityName(task.priority),
     task.minutes,
     task.dueDate || "",
@@ -576,6 +691,9 @@ elements.taskForm.addEventListener("submit", (event) => {
   event.preventDefault();
   const payload = {
     title: elements.taskTitle.value.trim(),
+    description: elements.taskDescription.value.trim(),
+    owner: elements.taskOwner.value.trim(),
+    parentId: elements.taskParent.value,
     priority: elements.taskPriority.value,
     minutes: Number(elements.taskMinutes.value),
     dueDate: elements.taskDate.value || todayIso()
@@ -613,6 +731,9 @@ document.addEventListener("click", (event) => {
     const task = state.tasks.find((item) => item.id === taskItem.dataset.taskId);
     editingTaskId = task.id;
     elements.taskTitle.value = task.title;
+    elements.taskDescription.value = task.description || "";
+    elements.taskOwner.value = task.owner || "";
+    renderTaskParentOptions(task.parentId || "", task.id);
     elements.taskPriority.value = task.priority;
     elements.taskDate.value = task.dueDate || todayIso();
     elements.taskMinutes.value = task.minutes;
@@ -621,7 +742,10 @@ document.addEventListener("click", (event) => {
   }
 
   if (taskItem && action === "delete-task") {
-    state.tasks = state.tasks.filter((task) => task.id !== taskItem.dataset.taskId);
+    const deletedTaskId = taskItem.dataset.taskId;
+    state.tasks = state.tasks
+      .filter((task) => task.id !== deletedTaskId)
+      .map((task) => (task.parentId === deletedTaskId ? { ...task, parentId: "" } : task));
     saveState();
     renderAll();
   }

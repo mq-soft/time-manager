@@ -352,7 +352,7 @@ body[data-theme="dark"] .small-button {
 }
 
 .task-form {
-  grid-template-columns: minmax(180px, 1fr) 140px 150px 120px auto auto;
+  grid-template-columns: minmax(180px, 1fr) 140px 160px 140px 150px 120px;
 }
 
 .block-form {
@@ -377,6 +377,17 @@ textarea {
   resize: vertical;
   font-family: Consolas, "Courier New", monospace;
   line-height: 1.5;
+}
+
+.task-description-input {
+  grid-column: 1 / -1;
+  min-height: 86px;
+  margin-top: 0;
+  font-family: inherit;
+}
+
+.task-form button {
+  width: fit-content;
 }
 
 form button,
@@ -426,9 +437,19 @@ form button,
   gap: 10px;
   min-height: 54px;
   padding: 11px;
+  margin-left: calc(var(--task-level, 0) * 22px);
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--surface-soft);
+}
+
+.task-item[style*="--task-level: 1"],
+.task-item[style*="--task-level: 2"],
+.task-item[style*="--task-level: 3"],
+.task-item[style*="--task-level: 4"],
+.task-item[style*="--task-level: 5"],
+.task-item[style*="--task-level: 6"] {
+  border-left: 5px solid var(--blue);
 }
 
 .task-item.done .task-title {
@@ -448,6 +469,14 @@ form button,
 .task-meta {
   color: var(--muted);
   font-size: 13px;
+}
+
+.task-description {
+  margin: 6px 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
 }
 
 .priority {

@@ -161,6 +161,10 @@
 
             <form id="taskForm" class="form-grid task-form">
               <input id="taskTitle" type="text" placeholder="任务名称" required />
+              <input id="taskOwner" type="text" placeholder="责任人" />
+              <select id="taskParent" aria-label="上级任务">
+                <option value="">无上级任务</option>
+              </select>
               <select id="taskPriority" aria-label="优先级">
                 <option value="high">高优先级</option>
                 <option value="medium">中优先级</option>
@@ -168,6 +172,7 @@
               </select>
               <input id="taskDate" type="date" aria-label="截止日期" />
               <input id="taskMinutes" type="number" min="5" step="5" value="30" aria-label="预计分钟" />
+              <textarea id="taskDescription" class="task-description-input" placeholder="任务描述"></textarea>
               <button id="taskSubmit" type="submit">添加任务</button>
               <button id="taskCancel" class="ghost-button hidden" type="button">取消编辑</button>
             </form>
