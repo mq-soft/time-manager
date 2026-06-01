@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>时间管理系统</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <aside class="sidebar">
+        <div>
+          <p class="eyebrow">Time Manager</p>
+          <h1>时间管理系统</h1>
+        </div>
+        <nav class="nav-tabs" aria-label="主导航">
+          <button class="nav-tab active" data-view="dashboard">总览</button>
+          <button class="nav-tab" data-view="tasks">任务</button>
+          <button class="nav-tab" data-view="schedule">日程</button>
+          <button class="nav-tab" data-view="focus">专注</button>
+        </nav>
+        <section class="mini-panel">
+          <span>今日完成率</span>
+          <strong id="sidebarRate">0%</strong>
+          <div class="progress-track">
+            <div id="sidebarProgress" class="progress-fill"></div>
+          </div>
+        </section>
+      </aside>
+
+      <section class="workspace">
+        <header class="topbar">
+          <div>
+            <p id="todayLabel" class="eyebrow"></p>
+            <h2 id="viewTitle">总览</h2>
+          </div>
+          <button id="resetDemo" class="ghost-button" type="button">恢复示例数据</button>
+        </header>
+
+        <section id="dashboard" class="view active">
+          <div class="stats-grid">
+            <article class="stat-card">
+              <span>今日任务</span>
+              <strong id="totalTasks">0</strong>
+            </article>
+            <article class="stat-card">
+              <span>已完成</span>
+              <strong id="doneTasks">0</strong>
+            </article>
+            <article class="stat-card">
+              <span>计划时长</span>
+              <strong id="plannedHours">0h</strong>
+            </article>
+            <article class="stat-card">
+              <span>专注次数</span>
+              <strong id="focusCount">0</strong>
+            </article>
+          </div>
+
+          <div class="split-layout">
+            <article class="panel">
+              <div class="panel-heading">
+                <h3>优先任务</h3>
+                <button class="text-button" data-jump="tasks" type="button">管理</button>
+              </div>
+              <ul id="priorityList" class="task-list compact"></ul>
+            </article>
+
+            <article class="panel">
+              <div class="panel-heading">
+                <h3>今日时间线</h3>
+                <button class="text-button" data-jump="schedule" type="button">排期</button>
+              </div>
+              <div id="timelinePreview" class="timeline"></div>
+            </article>
+          </div>
+        </section>
+
+        <section id="tasks" class="view">
+          <article class="panel">
+            <div class="panel-heading">
+              <h3>任务清单</h3>
+              <select id="taskFilter" aria-label="任务筛选">
+                <option value="all">全部</option>
+                <option value="todo">未完成</option>
+                <option value="done">已完成</option>
+              </select>
+            </div>
+            <form id="taskForm" class="form-grid">
+              <input id="taskTitle" type="text" placeholder="任务名称" required />
+              <select id="taskPriority" aria-label="优先级">
+                <option value="high">高优先级</option>
+                <option value="medium">中优先级</option>
+                <option value="low">低优先级</option>
+              </select>
+              <input id="taskMinutes" type="number" min="5" step="5" value="30" aria-label="预计分钟" />
+              <button type="submit">添加任务</button>
+            </form>
+            <ul id="taskList" class="task-list"></ul>
+          </article>
+        </section>
+
+        <section id="schedule" class="view">
+          <article class="panel">
+            <div class="panel-heading">
+              <h3>日程时间块</h3>
+            </div>
+            <form id="blockForm" class="form-grid">
+              <input id="blockTitle" type="text" placeholder="时间块名称" required />
+              <input id="blockStart" type="time" value="09:00" required />
+              <input id="blockEnd" type="time" value="10:00" required />
+              <button type="submit">添加时间块</button>
+            </form>
+            <div id="scheduleTimeline" class="timeline large"></div>
+          </article>
+        </section>
+
+        <section id="focus" class="view">
+          <article class="panel focus-panel">
+            <div class="panel-heading">
+              <h3>番茄专注</h3>
+              <select id="focusTask" aria-label="选择专注任务"></select>
+            </div>
+            <div class="timer" id="timerDisplay">25:00</div>
+            <div class="timer-actions">
+              <button id="startTimer" type="button">开始</button>
+              <button id="pauseTimer" class="secondary-button" type="button">暂停</button>
+              <button id="resetTimer" class="ghost-button" type="button">重置</button>
+            </div>
+            <label class="duration-control">
+              专注时长
+              <input id="focusMinutes" type="range" min="5" max="60" step="5" value="25" />
+              <span id="focusMinutesLabel">25 分钟</span>
+            </label>
+          </article>
+        </section>
+      </section>
+    </main>
+
+    <script src="./script.js"></script>
+  </body>
+</html>
