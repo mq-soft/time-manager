@@ -352,11 +352,23 @@ body[data-theme="dark"] .small-button {
 }
 
 .task-form {
-  grid-template-columns: minmax(180px, 1fr) 140px 160px 140px 150px 120px;
+  grid-template-columns: minmax(180px, 1fr) 130px 150px 150px 130px 120px;
 }
 
 .block-form {
   grid-template-columns: minmax(220px, 1fr) 150px 150px auto auto;
+}
+
+.compact-form {
+  grid-template-columns: minmax(180px, 1fr) 150px auto;
+}
+
+.goal-form {
+  grid-template-columns: minmax(180px, 1fr) 120px 120px auto;
+}
+
+.user-form {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 input,
@@ -432,7 +444,7 @@ form button,
 
 .task-item {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+  grid-template-columns: auto minmax(0, 1fr) auto auto auto auto;
   align-items: center;
   gap: 10px;
   min-height: 54px;
@@ -477,6 +489,22 @@ form button,
   font-size: 14px;
   line-height: 1.55;
   overflow-wrap: anywhere;
+}
+
+.tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 7px 0;
+}
+
+.tag-row span {
+  padding: 3px 8px;
+  color: var(--blue);
+  border-radius: 999px;
+  background: rgba(37, 99, 235, 0.1);
+  font-size: 12px;
+  font-weight: 700;
 }
 
 .priority {
@@ -581,6 +609,78 @@ body[data-theme="dark"] .time-block {
   border-radius: inherit;
 }
 
+.week-calendar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.day-column {
+  display: grid;
+  gap: 6px;
+  min-height: 130px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-soft);
+}
+
+.day-column span,
+.day-column small,
+.mini-card span {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.day-column small {
+  display: block;
+  padding: 6px;
+  border-radius: 6px;
+  background: rgba(29, 143, 111, 0.1);
+}
+
+.card-list {
+  display: grid;
+  gap: 10px;
+}
+
+.mini-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 13px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-soft);
+}
+
+.mini-card strong,
+.mini-card span,
+.mini-card .progress-track {
+  grid-column: 1;
+}
+
+.mini-card button {
+  grid-column: 2;
+}
+
+.user-card {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto;
+}
+
+.user-card strong {
+  font-size: 17px;
+}
+
+.user-card span {
+  grid-column: auto;
+}
+
+.progress-track.subtle {
+  background: var(--line);
+}
+
 .focus-panel {
   display: grid;
   place-items: center;
@@ -625,6 +725,15 @@ body[data-theme="dark"] .timer {
   text-align: center;
   border: 1px dashed var(--line);
   border-radius: 8px;
+}
+
+.notice {
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  color: var(--amber);
+  border: 1px solid rgba(201, 134, 20, 0.35);
+  border-radius: 8px;
+  background: rgba(201, 134, 20, 0.08);
 }
 
 .hidden {
@@ -676,7 +785,10 @@ body[data-theme="dark"] .timer {
 
 @media (max-width: 1100px) {
   .task-form,
-  .block-form {
+  .block-form,
+  .compact-form,
+  .goal-form,
+  .user-form {
     grid-template-columns: 1fr 1fr;
   }
 }
@@ -693,7 +805,7 @@ body[data-theme="dark"] .timer {
   }
 
   .nav-tabs {
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(4, 1fr);
   }
 
   .nav-tab {
@@ -718,10 +830,22 @@ body[data-theme="dark"] .timer {
 
   .task-form,
   .block-form,
+  .compact-form,
+  .goal-form,
+  .user-form,
   .task-item,
   .time-block,
-  .bar-row {
+  .bar-row,
+  .week-calendar,
+  .mini-card {
     grid-template-columns: 1fr;
+  }
+
+  .mini-card button,
+  .mini-card strong,
+  .mini-card span,
+  .mini-card .progress-track {
+    grid-column: auto;
   }
 
   .nav-tabs {

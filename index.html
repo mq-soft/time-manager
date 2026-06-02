@@ -11,23 +11,14 @@
       <article class="auth-card">
         <div>
           <p class="eyebrow">Time Manager</p>
-          <h1 id="authTitle">系统激活</h1>
+          <h1 id="authTitle">用户登录</h1>
         </div>
 
-        <form id="licenseForm" class="auth-form">
-          <label>
-            授权对象
-            <input id="licenseOwner" type="text" placeholder="请输入公司、团队或姓名" required />
-          </label>
-          <label>
-            License
-            <input id="licenseKey" type="text" placeholder="请输入 license" required />
-          </label>
-          <button type="submit">激活系统</button>
-          <p class="auth-hint">首次使用需要先输入 license，激活后即可注册账号。</p>
-        </form>
-
         <form id="registerForm" class="auth-form hidden">
+          <label>
+            姓名
+            <input id="registerName" type="text" placeholder="请输入姓名" required />
+          </label>
           <label>
             用户名
             <input id="registerUsername" type="text" placeholder="设置登录用户名" required />
@@ -39,6 +30,18 @@
           <label>
             确认密码
             <input id="registerPasswordConfirm" type="password" placeholder="再次输入密码" required />
+          </label>
+          <label>
+            所属部门
+            <input id="registerDepartment" type="text" placeholder="请输入所属部门" />
+          </label>
+          <label>
+            岗位
+            <input id="registerPosition" type="text" placeholder="请输入岗位" />
+          </label>
+          <label>
+            手机号
+            <input id="registerPhone" type="tel" placeholder="请输入手机号" />
           </label>
           <button type="submit">注册并进入</button>
         </form>
@@ -53,7 +56,6 @@
             <input id="loginPassword" type="password" placeholder="请输入密码" required />
           </label>
           <button type="submit">登录</button>
-          <button id="showRegister" class="ghost-button" type="button">注册新用户</button>
         </form>
 
         <p id="authMessage" class="auth-message"></p>
@@ -71,7 +73,10 @@
           <button class="nav-tab active" data-view="dashboard">总览</button>
           <button class="nav-tab" data-view="tasks">任务</button>
           <button class="nav-tab" data-view="schedule">日程</button>
+          <button class="nav-tab" data-view="projects">项目</button>
+          <button class="nav-tab" data-view="goals">目标</button>
           <button class="nav-tab" data-view="focus">专注</button>
+          <button class="nav-tab" data-view="account">账号</button>
           <button class="nav-tab" data-view="data">数据</button>
         </nav>
 
@@ -115,6 +120,10 @@
             <article class="stat-card">
               <span>专注次数</span>
               <strong id="focusCount">0</strong>
+            </article>
+            <article class="stat-card">
+              <span>实际用时</span>
+              <strong id="actualHours">0m</strong>
             </article>
           </div>
 
@@ -162,6 +171,9 @@
             <form id="taskForm" class="form-grid task-form">
               <input id="taskTitle" type="text" placeholder="任务名称" required />
               <input id="taskOwner" type="text" placeholder="责任人" />
+              <select id="taskProject" aria-label="所属项目">
+                <option value="">无项目</option>
+              </select>
               <select id="taskParent" aria-label="上级任务">
                 <option value="">无上级任务</option>
               </select>
@@ -172,6 +184,8 @@
               </select>
               <input id="taskDate" type="date" aria-label="截止日期" />
               <input id="taskMinutes" type="number" min="5" step="5" value="30" aria-label="预计分钟" />
+              <input id="taskActualMinutes" type="number" min="0" step="5" value="0" aria-label="实际分钟" />
+              <input id="taskTags" type="text" placeholder="标签，用逗号分隔" />
               <textarea id="taskDescription" class="task-description-input" placeholder="任务描述"></textarea>
               <button id="taskSubmit" type="submit">添加任务</button>
               <button id="taskCancel" class="ghost-button hidden" type="button">取消编辑</button>
@@ -197,6 +211,73 @@
 
             <div id="scheduleTimeline" class="timeline large"></div>
           </article>
+
+          <article class="panel chart-panel">
+            <div class="panel-heading">
+              <h3>本周日程</h3>
+            </div>
+            <div id="weekCalendar" class="week-calendar"></div>
+          </article>
+        </section>
+
+        <section id="projects" class="view">
+          <div class="split-layout">
+            <article class="panel">
+              <div class="panel-heading">
+                <h3>项目管理</h3>
+              </div>
+              <form id="projectForm" class="form-grid compact-form">
+                <input id="projectName" type="text" placeholder="项目名称" required />
+                <input id="projectClient" type="text" placeholder="客户/部门" />
+                <button type="submit">添加项目</button>
+              </form>
+              <div id="projectList" class="card-list"></div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-heading">
+                <h3>团队成员</h3>
+              </div>
+              <form id="memberForm" class="form-grid compact-form">
+                <input id="memberName" type="text" placeholder="成员姓名" required />
+                <select id="memberRole" aria-label="成员角色">
+                  <option value="owner">负责人</option>
+                  <option value="member">成员</option>
+                  <option value="viewer">观察者</option>
+                </select>
+                <button type="submit">添加成员</button>
+              </form>
+              <div id="memberList" class="card-list"></div>
+            </article>
+          </div>
+        </section>
+
+        <section id="goals" class="view">
+          <div class="split-layout">
+            <article class="panel">
+              <div class="panel-heading">
+                <h3>目标管理</h3>
+              </div>
+              <form id="goalForm" class="form-grid goal-form">
+                <input id="goalTitle" type="text" placeholder="目标名称" required />
+                <input id="goalTarget" type="number" min="1" value="10" aria-label="目标值" />
+                <input id="goalProgress" type="number" min="0" value="0" aria-label="当前进度" />
+                <button type="submit">添加目标</button>
+              </form>
+              <div id="goalList" class="card-list"></div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-heading">
+                <h3>习惯打卡</h3>
+              </div>
+              <form id="habitForm" class="form-grid compact-form">
+                <input id="habitName" type="text" placeholder="习惯名称" required />
+                <button type="submit">添加习惯</button>
+              </form>
+              <div id="habitList" class="card-list"></div>
+            </article>
+          </div>
         </section>
 
         <section id="focus" class="view">
@@ -231,9 +312,28 @@
                 导入 JSON
                 <input id="importJson" type="file" accept="application/json,.json" />
               </label>
-              <a class="link-button" href="./license-generator.html" target="_blank" rel="noreferrer">打开 License 生成器</a>
             </div>
             <textarea id="dataPreview" readonly aria-label="数据预览"></textarea>
+          </article>
+        </section>
+
+        <section id="account" class="view">
+          <article class="panel">
+            <div class="panel-heading">
+              <h3>用户管理</h3>
+            </div>
+            <div id="accountPermissionNotice" class="notice"></div>
+            <form id="accountUserForm" class="form-grid user-form">
+              <input id="accountName" type="text" placeholder="姓名" required />
+              <input id="accountUsername" type="text" placeholder="用户名" required />
+              <input id="accountPassword" type="password" placeholder="密码（新增必填，编辑可留空）" />
+              <input id="accountDepartment" type="text" placeholder="所属部门" />
+              <input id="accountPosition" type="text" placeholder="岗位" />
+              <input id="accountPhone" type="tel" placeholder="手机号" />
+              <button id="accountSubmit" type="submit">添加用户</button>
+              <button id="accountCancel" class="ghost-button hidden" type="button">取消编辑</button>
+            </form>
+            <div id="userList" class="card-list"></div>
           </article>
         </section>
       </section>
